@@ -1,6 +1,6 @@
-﻿# WordPress Docker Environment
+﻿# WooCommerce Shop — WordPress Docker Environment
 
-A local WordPress development environment using Docker Compose with Apache, MySQL 8, and phpMyAdmin.
+A local WooCommerce ecommerce development environment using Docker Compose with Apache, MySQL 8, and phpMyAdmin.
 
 ## Requirements
 
@@ -8,10 +8,11 @@ A local WordPress development environment using Docker Compose with Apache, MySQ
 
 ## Services
 
-| Service    | URL                       | Description              |
-|------------|---------------------------|--------------------------|
-| WordPress  | http://localhost:8080     | WordPress site (Apache)  |
-| phpMyAdmin | http://localhost:8081     | Database management UI   |
+| Service    | URL                                    | Description                    |
+|------------|----------------------------------------|--------------------------------|
+| WordPress  | http://localhost:808                   | WooCommerce storefront         |
+| WP Admin   | http://localhost:808/wp-admin          | Store & plugin management      |
+| phpMyAdmin | http://localhost:8083                  | Database management UI         |
 
 ---
 
@@ -50,21 +51,34 @@ Docker will:
 
 ### Step 3 - Complete the WordPress installation
 
-1. Open **http://localhost:8080** in your browser
+1. Open **http://localhost:808** in your browser
 2. Select your language and click **Continue**
 3. Fill in:
-   - **Site Title** - your site name
+   - **Site Title** - your store name
    - **Username** - admin username
    - **Password** - strong admin password
    - **Email** - your email address
 4. Click **Install WordPress**
-5. Log in at **http://localhost:8080/wp-admin**
+5. Log in at **http://localhost:808/wp-admin**
 
 ---
 
-### Step 4 - Access phpMyAdmin (optional)
+### Step 4 - Install & Set Up WooCommerce
 
-1. Open **http://localhost:8081**
+1. Go to **Plugins → Add New** in WP Admin
+2. Search for **WooCommerce**, install and activate it
+3. Follow the WooCommerce setup wizard:
+   - Store location and currency
+   - Payment methods (Stripe, PayPal, etc.)
+   - Shipping zones and rates
+4. Add your first products under **Products → Add New**
+5. Your storefront is live at **http://localhost:808/shop**
+
+---
+
+### Step 5 - Access phpMyAdmin (optional)
+
+1. Open **http://localhost:8083**
 2. Log in with the `MYSQL_USER` and `MYSQL_PASSWORD` values from your `.env`
 
 ---
@@ -85,7 +99,7 @@ docker compose down
 ```bash
 docker compose down -v
 ```
-> **Warning:** This permanently deletes all database data.
+> **Warning:** This permanently deletes all store data (orders, products, customers).
 
 ### View logs
 ```bash
@@ -107,14 +121,17 @@ docker compose restart wordpress
 ## Project Structure
 
 ```
-wordpress Docker/
-+-- docker-compose.yml   # Service definitions
-+-- .env                 # Database credentials (do not commit)
-+-- .dockerignore        # Files excluded from Docker build context
-+-- wordpress/           # WordPress files (mounted into the container)
-    +-- wp-config.php    # Auto-generated on first start
-    +-- wp-content/      # Themes, plugins, uploads
-    +-- ...
+wp-shop/
++-- docker-compose.yml        # Service definitions
++-- .env                      # Database credentials (do not commit)
++-- .dockerignore             # Files excluded from Docker build context
++-- wordpress/                # WordPress files (mounted into the container)
+    +-- wp-config.php         # Auto-generated on first start
+    +-- wp-content/
+        +-- plugins/
+            +-- woocommerce/  # WooCommerce plugin
+        +-- themes/           # Active storefront theme
+        +-- uploads/          # Product images & media
 ```
 
 ---
@@ -129,11 +146,14 @@ wordpress Docker/
   docker compose logs wordpress
   ```
 
+### WooCommerce pages return 404
+- Go to **Settings → Permalinks** in WP Admin and click **Save Changes** to flush rewrite rules.
+
 ### Port already in use
 Change the host port in `docker-compose.yml`:
 ```yaml
 ports:
-  - "9090:80"   # Change 8080 to any free port
+  - "9090:80"   # Change 808 to any free port
 ```
 
 ### Reset everything and start fresh
