@@ -1,0 +1,23 @@
+# Git
+.git
+.gitignore
+
+# Environment files
+.env
+.env.*
+
+# WordPress sensitive config
+wordpress/wp-config.php
+
+# WordPress cache and uploads (can be large)
+wordpress/wp-content/cache/
+wordpress/wp-content/upgrade/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+*.swp
+*.swo
